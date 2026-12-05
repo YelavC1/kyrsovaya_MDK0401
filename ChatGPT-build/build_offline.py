@@ -106,6 +106,13 @@ js = (
 )
 if "function downloadEmbeddedFile(key)" not in html:
     html = replace_once(html, "function closeDrawer(){", js + "function closeDrawer(){", "JavaScript insertion point")
+else:
+    old_handler = "document.querySelectorAll('[data-download]').forEach(button=>button.addEventListener('click',()=>downloadEmbeddedFile(button.dataset.download)));"
+    new_handler = "document.addEventListener('click',event=>{const button=event.target.closest('[data-download]');if(button)downloadEmbeddedFile(button.dataset.download);});"
+    if old_handler in html:
+        html = replace_once(html, old_handler, new_handler, "download click handler")
+    elif new_handler not in html:
+        raise RuntimeError("Could not locate a supported download click handler")
 
 embedded_images = html.count("data:image/")
 external_images = html.count('<img src="http')
