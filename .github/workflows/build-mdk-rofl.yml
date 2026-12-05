@@ -1,0 +1,38 @@
+name: Build separate ROFL HTML variant
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/build-mdk-rofl.yml"
+      - "ChatGPT-build/build_rofl.py"
+      - "ChatGPT-build/mdk0401_autonomous.html"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-rofl:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Build separate ROFL HTML
+        run: python3 ChatGPT-build/build_rofl.py
+
+      - name: Commit only the ROFL variant
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ChatGPT-build/mdk0401_autonomous_rofl.html
+          if git diff --cached --quiet; then
+            echo "No generated changes."
+            exit 0
+          fi
+          git commit -m "Build separate ROFL variant with snowfall and mini slot"
+          git push origin HEAD:main
