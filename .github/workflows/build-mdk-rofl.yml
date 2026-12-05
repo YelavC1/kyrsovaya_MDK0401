@@ -1,4 +1,5 @@
 name: Build separate ROFL HTML variant
+# This optional build writes only mdk0401_autonomous_rofl.html; the normal file is never edited.
 
 on:
   push:
