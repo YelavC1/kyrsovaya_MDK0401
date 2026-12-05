@@ -93,7 +93,7 @@ function downloadEmbeddedFile(key){
  a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
-document.querySelectorAll('[data-download]').forEach(button=>button.addEventListener('click',()=>downloadEmbeddedFile(button.dataset.download)));
+document.addEventListener('click',event=>{const button=event.target.closest('[data-download]');if(button)downloadEmbeddedFile(button.dataset.download);});
 function closeDrawer(){drawer.classList.remove('open');backdrop.classList.remove('open');menuButton.setAttribute('aria-expanded','false')}
 function showHome(){contentView.classList.remove('active');homeView.classList.add('active');closeDrawer()}
 function showPage(key){const p=pages[key];contentTitle.textContent=p?.title||({file3:'Файл 3',file4:'Файл 4',practice1:'Практика №1',practice2:'Практика №2'}[key]||'Страница');contentBody.innerHTML=p?.html||'<div>Содержимое пока не добавлено.</div>';homeView.classList.remove('active');contentView.classList.add('active');closeDrawer();window.scrollTo({top:0,behavior:'instant'})}
