@@ -175,7 +175,7 @@ CSS = r"""
 """
 
 JS = r"""<script>
-/* FROST ARCADE — isolated home-only visual layer and slot game */
+/* FROST SLOT — isolated home-only snowfall layer and mechanical reel game */
 (function(){
   'use strict';
   const home=document.getElementById('homeView');
