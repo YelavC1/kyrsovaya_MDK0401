@@ -332,7 +332,7 @@ def main() -> None:
         raise RuntimeError(f"Image autonomy check failed: {embedded_images} embedded, {external_images} external")
     if html.count('id="roflCasino"') != 1 or html.count('id="homeSnow"') != 1:
         raise RuntimeError("ROFL elements are missing or duplicated")
-    if html.count("data-rofl-reel") != 3 or html.count('id="roflSpinButton"') != 1:
+    if len(re.findall(r'class="reel-strip" data-rofl-reel>', html)) != 3 or html.count('id="roflSpinButton"') != 1:
         raise RuntimeError("The retro slot must contain one lever and exactly three reels")
     for marker in ("slot-machine-shell", "slot-top-arch", "slot-paytable", "slot-lower-panel", "slot-lever-ball", "GOOD LUCK"):
         if marker not in html:
