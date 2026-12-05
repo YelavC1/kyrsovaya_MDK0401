@@ -41,6 +41,35 @@ def replace_once(source: str, old: str, new: str, label: str) -> str:
 
 html = HTML_PATH.read_text(encoding="utf-8")
 
+notification_css_old = '.topbar-actions{display:flex;align-items:center;gap:8px;position:relative}'
+notification_css_new = notification_css_old + '#notificationButton{position:relative}'
+if notification_css_old in html:
+    html = replace_once(html, notification_css_old, notification_css_new, "notification badge anchor")
+elif notification_css_new not in html:
+    raise RuntimeError("Could not locate notification badge positioning rule")
+
+badge_one = '<span class="notification-badge">1</span>'
+badge_two = '<span class="notification-badge">2</span>'
+if badge_one in html:
+    html = replace_once(html, badge_one, badge_two, "notification counter")
+elif badge_two not in html:
+    raise RuntimeError("Could not locate notification counter")
+
+first_notification_end = '<strong>ЭТО ОБЯЗАТЕЛЬНО ДЛЯ ВСЕХ.</strong></article>'
+second_notification = (
+    '<article class="notification-item"><span class="notification-meta">05.12.2026 18:35 · vsk_</span>'
+    'В понедельник 07.12 числа всем индивидуально по списку либо же по разбивке на группы, выдадутся '
+    'индивидуальные варианты для выполнения практической работы №1. Советую быть всем, ведь преподаватель '
+    'будет объяснять что делать, и будет это объяснять доходчивее того что пишу здесь я.</article>'
+)
+if second_notification not in html:
+    html = replace_once(
+        html,
+        first_notification_end,
+        first_notification_end + "\n      " + second_notification,
+        "second notification insertion point",
+    )
+
 old_format = '<button class="item-button" type="button" data-page="file3"><span>Файл 3</span><span class="arrow">→</span></button>'
 new_format = '<button class="item-button" type="button" data-download="formatting"><span>Форматирование скачать</span><span class="arrow">↓</span></button>'
 if old_format in html:
@@ -116,6 +145,15 @@ else:
         raise RuntimeError("Could not locate a supported download click handler")
 
 html = integrate_practice_work(html, ROOT / "tehprocess.html")
+
+if html.count('class="notification-item"') != 2:
+    raise RuntimeError("Expected exactly two notification items")
+if '<span class="notification-badge">2</span>' not in html:
+    raise RuntimeError("Notification badge does not show 2")
+if "#notificationButton{position:relative}" not in html:
+    raise RuntimeError("Notification badge is not anchored to the bell button")
+if "05.12.2026 18:35" not in html or "PHOTO9_INSERT_HERE" not in html:
+    raise RuntimeError("Second notification or page-9 marker is missing")
 
 embedded_images = html.count("data:image/")
 external_images = html.count('<img src="http')

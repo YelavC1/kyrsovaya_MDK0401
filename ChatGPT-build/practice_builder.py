@@ -50,7 +50,18 @@ PRACTICE_CSS = r"""
 .practice-document .t3 .bigcell{font-family:Arial,sans-serif;font-size:1.12em;font-weight:700}
 .practice-document .end{font-style:italic;text-align:right;margin:0 0 .5em}
 .practice-document .gap{display:block;height:.9em}
-.practice-document .missing{border:1.5px dashed #b88a2e;color:#8a5a00;background:#fff8e8;padding:.7em .9em;margin:0 0 .9em;font-family:Arial,sans-serif;text-align:left;text-indent:0;break-inside:avoid;line-height:1.35}
+.practice-guidance{max-width:980px;margin:28px auto 0;padding:24px 4px 38px;border-top:1px solid var(--line);font-family:Georgia,"Times New Roman",serif;font-size:clamp(14px,1vw,16px);line-height:1.55;color:var(--text)}
+.practice-guidance p{margin:0 0 12px}
+.practice-guidance-lead{font-weight:600}
+.practice-order-link{color:#1c4d80;font-weight:700;text-decoration:none}
+.practice-order-link:hover{text-decoration:underline}
+.practice-guidance-intro{font-weight:600;margin-top:12px}
+.practice-guidance-list{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:12px}
+.practice-guidance-list li{display:grid;grid-template-columns:42px minmax(0,1fr);gap:8px;align-items:start}
+.practice-guidance-number{font-weight:700;white-space:nowrap}
+.practice-image-placeholder{width:min(100%,280px);aspect-ratio:16/9;display:grid;place-items:center;margin-top:10px;border:1px dashed var(--muted);border-radius:8px;background:var(--hover);color:var(--muted);font:600 14px Arial,sans-serif;letter-spacing:.02em}
+.practice-guidance-note{margin-top:18px!important}
+.practice-guidance-end{margin-top:20px!important;font-weight:600}
 .practice-document .toc{list-style:none;margin:0;padding:0;font-family:Georgia,"Times New Roman",serif}
 .practice-document .flow ul.toc li{display:flex;align-items:baseline;gap:6px;margin:0 0 .65em;line-height:1.25;text-indent:0;padding-left:0}
 .practice-document .flow ul.toc li::before{content:none}
@@ -117,6 +128,26 @@ document.addEventListener('click',event=>{
 });
 """
 
+PRACTICE_GUIDANCE = r"""
+<section class="practice-guidance" aria-label="Пояснения к выполнению практической работы">
+  <p class="practice-guidance-lead">Данную практическую работу нужно выполнять в отдельно заведённых тетрадях для практических работ по МДК 04.01 со Старченко.</p>
+  <p>Вся работа выполняется по плану оглавления <a class="practice-order-link" href="#s-order">Порядок выполнения работы</a>.</p>
+  <p class="practice-guidance-intro">Если простыми словами:</p>
+  <ol class="practice-guidance-list">
+    <li><span class="practice-guidance-number">1.</span><div>Прочитать всё содержимое и ознакомиться с ним.</div></li>
+    <li><span class="practice-guidance-number">2.</span><div>В понедельник 07.12 каждому выдадут индивидуальный вариант задания:<div class="practice-image-placeholder" role="img" aria-label="Иллюстрация будет добавлена позже">скоро...</div></div></li>
+    <li><span class="practice-guidance-number">3–4.</span><div>Просмотреть искомую деталь и перечертить её себе в тетрадь (рис. 4).</div></li>
+    <li><span class="practice-guidance-number">5.</span><div>Составить технологический процесс: расписать по шагам, как изготовить эту деталь. Ориентироваться на таблицу 2.</div></li>
+    <li><span class="practice-guidance-number">6.</span><div>Продолжить выполнение работы по оглавлению.</div></li>
+    <li><span class="practice-guidance-number">7.</span><div>По таблице 2 разработать эскизы, проставив на них размеры своего индивидуального варианта из таблицы 3.</div></li>
+    <li><span class="practice-guidance-number">8.</span><div>Окончательно заполнить таблицу 2 по своему варианту.</div></li>
+    <li><span class="practice-guidance-number">9.</span><div>Подготовить текст по пунктам, указанным в разделе оглавления «Требования к отчёту».</div></li>
+  </ol>
+  <p class="practice-guidance-note"><strong>Таблица 3</strong> — это варианты размеров; преподаватель выдаёт каждому свой вариант индивидуально.</p>
+  <p class="practice-guidance-end">Вся информация здесь будет постепенно обновляться мною. Ожидайте крайних пар МДК.</p>
+</section>
+"""
+
 
 def _replace_once(text: str, old: str, new: str, label: str) -> str:
     count = text.count(old)
@@ -144,27 +175,65 @@ def integrate_practice_work(html: str, source_path: Path) -> str:
         raise RuntimeError("Could not locate the horizontal document content in tehprocess.html")
 
     source_markup = source[start:end].strip()
+
+    # Remove the bibliography/appendix sheet from the rendered practice document.
+    final_sheet_pattern = (
+        r'<!--\s*8\.\s*СПИСОК\s*/\s*ПРИЛОЖЕНИЕ\s*-->\s*'
+        r'<section\b(?=[^>]*\bid="s-end")[\s\S]*?</section>'
+    )
+    source_markup, final_sheet_count = re.subn(final_sheet_pattern, "", source_markup, count=1)
+    if final_sheet_count != 1:
+        raise RuntimeError(f"Expected to remove one bibliography/appendix sheet; removed {final_sheet_count}")
+
+    # Remove the two now-obsolete links from the table of contents.
+    source_markup, toc_end_count = re.subn(
+        r'\s*<li><a href="#s-end">(?:БИБЛИОГРАФИЧЕСКИЙ СПИСОК|ПРИЛОЖЕНИЕ)</a>.*?</li>',
+        "",
+        source_markup,
+        flags=re.DOTALL,
+    )
+    if toc_end_count != 2:
+        raise RuntimeError(f"Expected two bibliography/appendix TOC entries; removed {toc_end_count}")
+
+    # Page 9 is not present in the source materials yet. Keep a non-rendering marker for its later text.
+    source_markup, photo9_count = re.subn(
+        r'<div class="missing">Страница 9[^<]*</div>',
+        "<!-- PHOTO9_INSERT_HERE -->",
+        source_markup,
+        count=1,
+    )
+    if photo9_count != 1:
+        raise RuntimeError(f"Expected one missing-page-9 notice; replaced {photo9_count}")
+
+    if re.search(r'<div\b[^>]*class="[^"]*\bmissing\b[^"]*"[^>]*>', source_markup, flags=re.IGNORECASE):
+        raise RuntimeError("A yellow missing-page warning remains in the practical-work content")
+
     sheet_ids = re.findall(
         r'<section\b[^>]*class="[^"]*\bsheet\b[^"]*"[^>]*id="([^"]+)"',
         source_markup,
     )
+    expected_sheet_ids = ["s-toc", "s-theory", "s-t1", "s-t2", "s-t2b", "s-order", "s-t3"]
     image_tags = re.findall(r"<img\b[^>]*>", source_markup)
     table_count = len(re.findall(r"<table\b", source_markup))
-    if len(sheet_ids) != 8 or len(image_tags) != 9 or table_count != 5:
+    if sheet_ids != expected_sheet_ids or len(image_tags) != 9 or table_count != 5:
         raise RuntimeError(
-            f"Unexpected tehprocess.html structure: {len(sheet_ids)} sheets, "
+            f"Unexpected practical-work structure: sheets={sheet_ids}, "
             f"{len(image_tags)} content images, {table_count} tables"
         )
+    if source_markup.count("<!-- PHOTO9_INSERT_HERE -->") != 1:
+        raise RuntimeError("The page-9 insertion marker is missing or duplicated")
     if any(not re.search(r'\bsrc="data:image/', tag) for tag in image_tags):
         raise RuntimeError("A practical-work image is not embedded as Base64")
     if re.search(r'<img\b[^>]*\bsrc=["\']https?:', source_markup, flags=re.IGNORECASE):
         raise RuntimeError("External image URL found in the practical-work source")
-
     page_markup = (
         '<div class="practice-document"><div class="practice-deck" id="practiceDeck">\n'
         + source_markup
-        + "\n</div></div>"
+        + "\n</div>\n"
+        + PRACTICE_GUIDANCE
+        + "\n</div>"
     )
+
     page_entry = (
         "\n /* PRACTICE1_BEGIN */ "
         "practice1:{title:'Практическая работа №1',html:"
