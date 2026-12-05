@@ -6,6 +6,7 @@ import base64
 import hashlib
 import json
 from pathlib import Path
+from practice_builder import integrate_practice_work
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "ChatGPT-build"
@@ -114,9 +115,11 @@ else:
     elif new_handler not in html:
         raise RuntimeError("Could not locate a supported download click handler")
 
+html = integrate_practice_work(html, ROOT / "tehprocess.html")
+
 embedded_images = html.count("data:image/")
 external_images = html.count('<img src="http')
-if embedded_images != 11 or external_images:
+if embedded_images != 20 or external_images:
     raise RuntimeError(f"Image verification failed: {embedded_images} embedded, {external_images} external")
 
 HTML_PATH.write_text(html, encoding="utf-8", newline="\n")
