@@ -23,47 +23,60 @@ def replace_once(source: str, old: str, new: str, label: str) -> str:
 
 CASINO = """    </div></section>
 
-    <section class="rofl-casino" id="roflCasino" aria-label="Ретро-игровой автомат">
-      <div class="slot-kicker"><span class="slot-kicker-light"></span> РЕТРО-АВТОМАТ <span>•</span> БЕЗ СТАВОК</div>
+    <section class="rofl-casino" id="roflCasino" aria-label="Механический игровой автомат">
       <div class="slot-machine-shell">
         <div class="slot-top-arch">
           <div class="slot-arch-inner">
-            <div class="slot-arch-stars" aria-hidden="true"><span>✦</span><span>✧</span><span>✦</span></div>
+            <div class="slot-arch-stars" aria-hidden="true"><span>✿</span><span>✦</span><span>✿</span></div>
             <div class="slot-marquee">
-              <span class="slot-marquee-small">FROST</span>
-              <strong>777</strong>
-              <span class="slot-marquee-bottom">LUCKY SLOT · WINTER EDITION</span>
+              <span class="slot-marquee-small">LUCKY</span>
+              <strong>SLOT</strong>
+              <span class="slot-marquee-bottom">777 · FRUIT MACHINE</span>
             </div>
+            <span class="slot-arch-lamp slot-arch-lamp-left" aria-hidden="true"></span>
+            <span class="slot-arch-lamp slot-arch-lamp-right" aria-hidden="true"></span>
           </div>
         </div>
 
-        <div class="slot-paytable" aria-label="Таблица комбинаций">
-          <div class="slot-paytable-title">WINNING COMBINATIONS</div>
+        <div class="slot-paytable" aria-label="Таблица выигрышных комбинаций">
+          <div class="slot-paytable-title"><span>✦</span> WINNING <span>✦</span></div>
           <div class="slot-paytable-grid">
-            <span class="pay-symbol">7&nbsp; 7&nbsp; 7</span><b>×10</b>
-            <span class="pay-symbol">🍒 🍒 🍒</span><b>×5</b>
-            <span class="pay-symbol">🍇 🍇 🍇</span><b>×3</b>
+            <div class="paytable-row">
+              <span class="pay-symbol">🍒 🍒 🍒</span><b>×8</b>
+              <span class="pay-symbol">🔔 🔔 🔔</span><b>×6</b>
+            </div>
+            <div class="paytable-row">
+              <span class="pay-symbol pay-seven">7&nbsp; 7&nbsp; 7</span><b>×10</b>
+              <span class="pay-symbol">🍇 🍇 🍇</span><b>×5</b>
+            </div>
+            <div class="paytable-row">
+              <span class="pay-symbol">⭐ ⭐ ⭐</span><b>×4</b>
+              <span class="pay-symbol">🍋 🍋 🍋</span><b>×3</b>
+            </div>
           </div>
         </div>
 
         <div class="slot-reel-frame">
           <div class="slot-reel-side slot-reel-side-left" aria-hidden="true">‹</div>
-          <div class="slot-reels" aria-label="Три вращающихся барабана">
-            <div class="reel-viewport"><div class="reel-strip" data-rofl-reel><span class="reel-symbol" data-symbol="🍒">🍒</span><span class="reel-symbol symbol-seven" data-symbol="7">7</span><span class="reel-symbol" data-symbol="🍇">🍇</span></div></div>
-            <div class="reel-viewport"><div class="reel-strip" data-rofl-reel><span class="reel-symbol" data-symbol="🍋">🍋</span><span class="reel-symbol" data-symbol="🔔">🔔</span><span class="reel-symbol" data-symbol="🍒">🍒</span></div></div>
-            <div class="reel-viewport"><div class="reel-strip" data-rofl-reel><span class="reel-symbol" data-symbol="🍇">🍇</span><span class="reel-symbol" data-symbol="⭐">⭐</span><span class="reel-symbol" data-symbol="🍋">🍋</span></div></div>
+          <div class="slot-reels" aria-label="Три вертикальных барабана">
+            <div class="reel-viewport"><div class="reel-strip" data-rofl-reel><span class="reel-symbol">🍒</span><span class="reel-symbol symbol-seven">7</span><span class="reel-symbol">🍊</span></div></div>
+            <div class="reel-viewport"><div class="reel-strip" data-rofl-reel><span class="reel-symbol">🍇</span><span class="reel-symbol symbol-seven">7</span><span class="reel-symbol">🍇</span></div></div>
+            <div class="reel-viewport"><div class="reel-strip" data-rofl-reel><span class="reel-symbol">🍒</span><span class="reel-symbol symbol-seven">7</span><span class="reel-symbol">🍋</span></div></div>
           </div>
           <div class="slot-payline" aria-hidden="true"></div>
           <div class="slot-reel-side slot-reel-side-right" aria-hidden="true">›</div>
         </div>
 
-        <div class="slot-lower-panel">
+        <div class="slot-lower-panel" aria-label="Панель автомата">
+          <span class="slot-panel-orbit slot-panel-orbit-left" aria-hidden="true"></span>
+          <span class="slot-panel-orbit slot-panel-orbit-right" aria-hidden="true"></span>
           <span class="slot-lower-word">BONUS</span>
           <span class="slot-smiley" aria-hidden="true">☺</span>
           <span class="slot-lower-word">WINNER</span>
         </div>
-        <div class="slot-coin-return"><span></span><span></span><span></span></div>
-        <div class="slot-bottom-plate"><span>✦</span> GOOD LUCK <span>✦</span></div>
+        <div class="slot-base-panels" aria-hidden="true">
+          <span></span><span class="slot-base-center">777</span><span></span>
+        </div>
 
         <button class="slot-lever" id="roflSpinButton" type="button" aria-label="Потянуть рычаг и запустить барабаны" title="Потянуть рычаг">
           <span class="slot-lever-base"></span>
@@ -84,31 +97,39 @@ CASINO = """    </div></section>
 """
 
 CSS = r"""
-/* ROFL HOME EDITION — snowfall + mini slot, strictly scoped to the home view */
+/* ROFL HOME EDITION — preserve snowfall; rebuild only the mechanical slot */
 #homeSnow.rofl-snow-canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:0;pointer-events:none;opacity:.76;transition:opacity .25s ease}
 #homeSnow.rofl-snow-canvas.is-hidden{opacity:0;visibility:hidden}
 .page{position:relative;z-index:1}
 #homeView.active{display:flex;flex-direction:column;min-height:calc(100vh - 170px);min-height:calc(100svh - 170px)}
 #homeView.active>.group:last-of-type{margin-bottom:20px}
-.rofl-casino{position:relative;isolation:isolate;width:min(100%,420px);margin:26px auto 0;padding:0 4px 12px;color:#f9efda;font-family:Arial,Helvetica,sans-serif}
-.slot-kicker{display:flex;justify-content:center;align-items:center;gap:8px;margin:0 auto 12px;color:#d8bb80;font:800 9px/1.2 Arial,sans-serif;letter-spacing:.2em;text-shadow:0 1px 3px rgba(0,0,0,.7)}
-.slot-kicker>span:not(.slot-kicker-light){color:#8c6a37}
-.slot-kicker-light{width:6px;height:6px;border-radius:50%;background:#f2d17b;box-shadow:0 0 9px #f2d17b}
-.slot-machine-shell{position:relative;width:calc(100% - 30px);max-width:342px;margin:0 auto;padding:10px 11px 12px;border:2px solid #68441d;border-radius:48% 48% 17px 17px / 13% 13% 15px 15px;background:linear-gradient(90deg,#68411c 0%,#bd8b3e 5%,#e7c777 12%,#9a692c 19%,#d8b363 31%,#80501f 48%,#d7b35f 65%,#946126 82%,#f0d486 94%,#634018 100%);box-shadow:0 17px 34px rgba(0,0,0,.42),inset 0 0 0 2px rgba(255,238,178,.42),inset 0 0 0 5px rgba(91,54,17,.58),inset 0 10px 16px rgba(255,242,185,.35),inset 0 -10px 15px rgba(53,29,9,.5)}
-.slot-machine-shell:before{content:"";position:absolute;inset:7px;border:1px solid rgba(255,231,163,.52);border-radius:47% 47% 12px 12px / 12% 12% 12px 12px;pointer-events:none}
-.slot-top-arch{position:relative;width:84%;height:100px;margin:0 auto -2px;padding:7px 8px 0;border:4px double #b9904a;border-bottom:0;border-radius:50% 50% 0 0 / 100% 100% 0 0;background:radial-gradient(ellipse at 50% 100%,#342412 0%,#17120c 60%,#080807 100%);box-shadow:inset 0 5px 9px rgba(255,222,151,.15),0 -2px 7px rgba(255,232,171,.25)}
+
+.rofl-casino{position:relative;isolation:isolate;width:min(100%,420px);margin:auto auto 0;padding:24px 44px 12px 0;color:#f9efda;font-family:Arial,Helvetica,sans-serif}
+.slot-machine-shell{position:relative;width:100%;max-width:342px;margin:0 0 0 auto;padding:9px 10px 10px;border:2px solid #68451e;border-radius:49% 49% 15px 15px / 11% 11% 12px 12px;background:linear-gradient(90deg,#66401d 0%,#a87332 4%,#e0c071 10%,#a67432 17%,#f0d48a 27%,#9a692c 38%,#e0bd68 49%,#936126 61%,#e9cd7d 74%,#996629 86%,#f3d991 94%,#68431e 100%);box-shadow:0 17px 34px rgba(0,0,0,.42),inset 0 0 0 2px rgba(255,239,185,.46),inset 0 0 0 5px rgba(83,49,16,.48),inset 0 10px 17px rgba(255,246,203,.35),inset 0 -12px 16px rgba(53,29,9,.48)}
+.slot-machine-shell:before{content:"";position:absolute;inset:7px;border:1px solid rgba(255,231,163,.58);border-radius:48% 48% 10px 10px / 10% 10% 10px 10px;pointer-events:none}
+.slot-machine-shell:after{content:"";position:absolute;inset:12px 6px 5px;border:1px solid rgba(77,47,17,.4);border-top:0;border-radius:0 0 10px 10px;pointer-events:none}
+
+.slot-top-arch{position:relative;z-index:1;width:84%;height:100px;margin:0 auto -2px;padding:7px 8px 0;border:4px double #b9904a;border-bottom:0;border-radius:50% 50% 0 0 / 100% 100% 0 0;background:radial-gradient(ellipse at 50% 100%,#342412 0%,#17120c 60%,#080807 100%);box-shadow:inset 0 5px 9px rgba(255,222,151,.15),0 -2px 7px rgba(255,232,171,.25)}
 .slot-arch-inner{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;border-bottom:4px solid #9f7738}
 .slot-arch-stars{position:absolute;top:6px;left:0;right:0;display:flex;justify-content:space-between;padding:0 18px;color:#d9a44c;font-size:13px;text-shadow:0 0 5px #e68d32}
-.slot-marquee{display:flex;flex-direction:column;align-items:center;justify-content:center;margin-top:5px;color:#f2d58c;text-align:center;text-shadow:0 2px 0 #6d2c12,0 0 8px rgba(255,177,57,.75)}
-.slot-marquee-small{font:900 12px/.95 Georgia,serif;letter-spacing:.17em}
-.slot-marquee strong{margin-top:1px;color:#ffd66c;font:900 26px/.93 Georgia,serif;letter-spacing:.09em;-webkit-text-stroke:.5px #783f19}
-.slot-marquee-bottom{margin-top:5px;color:#d3b36e;font:800 6px/1 Arial,sans-serif;letter-spacing:.17em}
-.slot-paytable{position:relative;margin:0 3px 8px;padding:5px 7px 6px;border:3px ridge #c19a52;border-radius:5px;background:linear-gradient(180deg,#18130d,#070707 55%,#25190b);box-shadow:inset 0 0 0 1px #4a351b,0 2px 3px rgba(0,0,0,.5)}
-.slot-paytable-title{margin:0 0 4px;color:#e9ce8b;text-align:center;font:900 7px/1 Arial,sans-serif;letter-spacing:.19em}
-.slot-paytable-grid{display:grid;grid-template-columns:1fr auto 1fr auto;align-items:center;gap:3px 7px;padding-top:4px;border-top:1px solid rgba(222,185,111,.38);color:#e9dfc3;text-align:center}
-.pay-symbol{white-space:nowrap;font:900 10px/1.15 Georgia,serif;text-shadow:0 1px 2px #000}
-.slot-paytable-grid b{color:#f4c75f;font:900 9px/1 Arial,sans-serif}
-.slot-reel-frame{position:relative;margin:0 1px;padding:9px 16px 10px;border:4px ridge #c69b4d;border-radius:9px;background:linear-gradient(180deg,#231708,#6b4a1c 16%,#2a1b0b 50%,#8a6427 100%);box-shadow:inset 0 0 0 2px #61441e,inset 0 4px 12px rgba(0,0,0,.65),0 4px 5px rgba(0,0,0,.45)}
+.slot-marquee{display:flex;flex-direction:column;align-items:center;justify-content:center;margin-top:6px;color:#f2d58c;text-align:center;text-shadow:0 2px 0 #6d2c12,0 0 8px rgba(255,177,57,.75)}
+.slot-marquee-small{font:900 15px/.95 Georgia,serif;letter-spacing:.16em;color:#e9bd57}
+.slot-marquee strong{margin-top:2px;color:#ffd66c;font:900 23px/.93 Georgia,serif;letter-spacing:.14em;-webkit-text-stroke:.5px #783f19}
+.slot-marquee-bottom{margin-top:5px;color:#d3b36e;font:800 6px/1 Arial,sans-serif;letter-spacing:.18em}
+.slot-arch-lamp{position:absolute;bottom:15px;width:7px;height:7px;border-radius:50%;background:#c66a30;box-shadow:0 0 5px rgba(242,146,69,.65),inset 0 1px 2px rgba(255,239,173,.7)}
+.slot-arch-lamp-left{left:10%}.slot-arch-lamp-right{right:10%}
+
+.slot-paytable{position:relative;z-index:1;margin:0 3px 8px;padding:5px 7px 6px;border:3px ridge #c19a52;border-radius:5px;background:linear-gradient(180deg,#f6f0df 0%,#e9dfc5 100%);box-shadow:inset 0 0 0 1px #fff9e9,0 2px 3px rgba(0,0,0,.5)}
+.slot-paytable-title{display:flex;justify-content:center;align-items:center;gap:10px;margin:0 0 4px;color:#9b271d;text-align:center;font:900 8px/1 Arial,sans-serif;letter-spacing:.15em;text-shadow:0 1px 0 #fff}
+.slot-paytable-title span{color:#b88a42;font-size:9px}
+.slot-paytable-grid{display:grid;gap:0;border-top:1px solid rgba(115,79,34,.34)}
+.paytable-row{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr) 22px;align-items:center;gap:2px;min-height:24px;padding:2px 3px;border-bottom:1px solid rgba(115,79,34,.28)}
+.paytable-row:last-child{border-bottom:0}
+.pay-symbol{overflow:hidden;white-space:nowrap;text-align:center;color:#39291c;font:900 9px/1.1 Georgia,serif;text-shadow:0 1px 0 rgba(255,255,255,.65)}
+.pay-symbol.pay-seven{color:#c52219;font:1000 13px/1 Georgia,serif;-webkit-text-stroke:.25px #7f170f;text-shadow:0 1px 0 #fff}
+.paytable-row b{color:#8f261e;text-align:center;font:900 8px/1 Arial,sans-serif}
+
+.slot-reel-frame{position:relative;z-index:1;margin:0 1px;padding:9px 16px 10px;border:4px ridge #c69b4d;border-radius:9px;background:linear-gradient(180deg,#231708,#6b4a1c 16%,#2a1b0b 50%,#8a6427 100%);box-shadow:inset 0 0 0 2px #61441e,inset 0 4px 12px rgba(0,0,0,.65),0 4px 5px rgba(0,0,0,.45)}
 .slot-reels{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;overflow:hidden}
 .reel-viewport{--reel-row:44px;position:relative;height:132px;overflow:hidden;border:3px solid #b99555;border-radius:4px;background:linear-gradient(90deg,#8b7141 0%,#fff6d8 15%,#ece0ba 50%,#c7b58e 85%,#5d4828 100%);box-shadow:inset 0 4px 7px rgba(32,18,4,.55),inset 0 -5px 7px rgba(32,18,4,.3),0 1px 2px rgba(255,230,166,.5)}
 .reel-viewport:before,.reel-viewport:after{content:"";position:absolute;z-index:2;left:0;right:0;height:5px;background:linear-gradient(180deg,rgba(80,54,20,.35),transparent);pointer-events:none}
@@ -119,15 +140,20 @@ CSS = r"""
 .slot-payline{position:absolute;z-index:4;left:12px;right:12px;top:50%;height:2px;transform:translateY(-1px);background:rgba(186,36,19,.18);box-shadow:0 0 0 1px rgba(255,232,180,.22);pointer-events:none}
 .slot-reel-side{position:absolute;z-index:3;top:50%;width:19px;height:26px;display:grid;place-items:center;transform:translateY(-50%);color:#e6c881;font:900 27px/1 Georgia,serif;text-shadow:0 2px 2px #1c1007}
 .slot-reel-side-left{left:0}.slot-reel-side-right{right:0}
-.slot-lower-panel{display:flex;align-items:center;justify-content:space-around;gap:8px;margin:9px 3px 0;padding:9px 10px;height:70px;border:4px ridge #c29a52;border-radius:5px;background:radial-gradient(ellipse at center,#24201a 0%,#070707 72%);box-shadow:inset 0 0 0 1px #49351d,0 2px 4px rgba(0,0,0,.4)}
-.slot-lower-word{color:#edbd66;font:900 8px/1 Arial,sans-serif;letter-spacing:.11em;text-shadow:0 1px 2px #8a260b}
-.slot-smiley{width:53px;height:53px;display:grid;place-items:center;border:2px solid #ce9c35;border-radius:50%;color:#38220b;background:radial-gradient(circle at 35% 25%,#ffe89d,#df9e17 72%,#8a4d09);font:900 39px/1 Arial,sans-serif;text-shadow:0 1px 1px rgba(255,255,255,.6);box-shadow:0 2px 6px rgba(0,0,0,.65),0 0 9px rgba(233,179,67,.22)}
-.slot-coin-return{display:flex;gap:4px;justify-content:center;align-items:center;margin:8px auto 0;width:66%;height:13px;border:2px ridge #b88d43;border-radius:4px;background:linear-gradient(180deg,#140e07,#4b3518,#100c06);box-shadow:inset 0 2px 4px #000}
-.slot-coin-return span{width:22%;height:2px;border-radius:50%;background:rgba(229,195,122,.3)}
-.slot-bottom-plate{margin:7px 22px 0;padding:5px 8px;border:1px solid rgba(93,57,18,.7);border-radius:3px;color:#5f421c;text-align:center;background:linear-gradient(90deg,#a77a34,#f0d58e,#b3873e);font:900 7px/1 Arial,sans-serif;letter-spacing:.2em;text-shadow:0 1px rgba(255,255,255,.28)}
-.slot-bottom-plate span{margin:0 8px;color:#704516}
-.slot-lever{position:absolute;z-index:6;top:147px;right:-43px;width:57px;height:175px;padding:0;border:0;background:transparent;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+
+.slot-lower-panel{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-around;gap:8px;overflow:hidden;margin:9px 3px 0;padding:9px 10px;height:76px;border:4px ridge #c29a52;border-radius:5px;background:radial-gradient(ellipse at center,#24201a 0%,#070707 72%);box-shadow:inset 0 0 0 1px #49351d,0 2px 4px rgba(0,0,0,.4)}
+.slot-panel-orbit{position:absolute;width:58px;height:58px;border:2px solid rgba(196,206,210,.26);border-radius:50%;pointer-events:none}
+.slot-panel-orbit:before,.slot-panel-orbit:after{content:"";position:absolute;border:1px solid rgba(196,206,210,.22);border-radius:50%}
+.slot-panel-orbit:before{inset:8px}.slot-panel-orbit:after{inset:18px}
+.slot-panel-orbit-left{left:5px;transform:rotate(-18deg)}.slot-panel-orbit-right{right:5px;transform:rotate(18deg)}
+.slot-lower-word{position:relative;z-index:1;color:#edbd66;font:900 8px/1 Arial,sans-serif;letter-spacing:.11em;text-shadow:0 1px 2px #8a260b}
+.slot-smiley{position:relative;z-index:1;flex:0 0 53px;width:53px;height:53px;display:grid;place-items:center;border:2px solid #ce9c35;border-radius:50%;color:#38220b;background:radial-gradient(circle at 35% 25%,#ffe89d,#df9e17 72%,#8a4d09);font:900 39px/1 Arial,sans-serif;text-shadow:0 1px 1px rgba(255,255,255,.6);box-shadow:0 2px 6px rgba(0,0,0,.65),0 0 9px rgba(233,179,67,.22)}
+.slot-base-panels{position:relative;z-index:1;display:grid;grid-template-columns:.75fr 1.8fr .75fr;gap:4px;margin:8px 4px 0;height:43px}
+.slot-base-panels>span{display:block;border:2px ridge #bd9145;border-radius:3px;background:linear-gradient(100deg,#9b6b2b,#d7b05f 50%,#a47732);box-shadow:inset 0 1px 2px rgba(255,238,180,.48),inset 0 -3px 5px rgba(68,39,10,.23)}
+.slot-base-panels .slot-base-center{display:grid;place-items:center;color:#76501f;font:900 8px/1 Arial,sans-serif;letter-spacing:.28em;text-shadow:0 1px rgba(255,255,255,.35)}
+.slot-lever{position:absolute;z-index:6;top:238px;right:-41px;width:57px;height:175px;padding:0;border:0;background:transparent;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .slot-lever:focus-visible{outline:2px solid #f7d98d;outline-offset:2px;border-radius:30px}
+.slot-lever:disabled{cursor:default}
 .slot-lever-base{position:absolute;left:6px;bottom:12px;width:42px;height:35px;border:3px ridge #b88f4a;border-radius:45% 45% 35% 35%;background:linear-gradient(90deg,#3b2815,#d2a953 48%,#4a2c10);box-shadow:0 4px 5px rgba(0,0,0,.55)}
 .slot-lever-arm{position:absolute;left:22px;bottom:35px;width:11px;height:123px;transform:rotate(11deg);transform-origin:50% 100%;border:1px solid #17130f;border-radius:9px;background:linear-gradient(90deg,#080808,#55504a 37%,#171614 72%,#050505);box-shadow:2px 2px 4px rgba(0,0,0,.65);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
 .slot-lever-ball{position:absolute;left:50%;top:-18px;width:39px;height:39px;transform:translateX(-50%);border:2px solid #060606;border-radius:50%;background:radial-gradient(circle at 34% 26%,#6c6b67 0%,#252422 36%,#080808 73%);box-shadow:inset -3px -4px 6px rgba(0,0,0,.75),0 3px 5px rgba(0,0,0,.45)}
@@ -142,30 +168,36 @@ CSS = r"""
 .rofl-stats>div{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0}
 .rofl-stats span{color:#b9a47b;font:800 7px/1.2 Arial,sans-serif;letter-spacing:.1em}
 .rofl-stats strong{color:#fff0c8;font:900 12px/1 Arial,sans-serif;font-variant-numeric:tabular-nums}
+
 @media(max-width:600px){
- .rofl-casino{width:min(100%,390px);margin-top:22px;padding-right:0;padding-left:0}
- .slot-machine-shell{width:calc(100% - 34px);max-width:330px;margin-left:0;margin-right:auto;padding:9px 9px 11px}
- .slot-top-arch{height:91px}
- .slot-marquee strong{font-size:24px}
+ #homeView.active{min-height:calc(100svh - 135px)}
+ .rofl-casino{width:min(100%,390px);margin:auto auto 0;padding:20px 38px 12px 0}
+ .slot-machine-shell{max-width:330px;padding:8px 8px 9px}
+ .slot-top-arch{height:88px}
+ .slot-marquee strong{font-size:22px}
  .slot-paytable{margin-bottom:7px;padding:5px 5px}
- .slot-paytable-grid{gap:3px 5px}
- .pay-symbol{font-size:9px}
+ .paytable-row{grid-template-columns:minmax(0,1fr) 19px minmax(0,1fr) 19px;min-height:22px;gap:2px}
+ .pay-symbol{font-size:8px}
+ .pay-symbol.pay-seven{font-size:12px}
  .slot-reel-frame{padding:8px 14px 9px}
  .slot-reels{gap:5px}
  .reel-viewport{--reel-row:40px;height:120px}
  .reel-symbol{font-size:27px}
  .reel-symbol.symbol-seven{font-size:35px}
- .slot-lower-panel{height:63px;margin-top:8px}
- .slot-smiley{width:48px;height:48px;font-size:35px}
- .slot-lever{top:139px;right:-31px;transform:scale(.86);transform-origin:top right}
+ .slot-lower-panel{height:68px;margin-top:8px}
+ .slot-smiley{flex-basis:48px;width:48px;height:48px;font-size:35px}
+ .slot-lever{top:218px;right:-33px;transform:scale(.86);transform-origin:top right}
  .slot-game-footer{width:calc(100% - 18px)}
 }
 @media(max-width:370px){
- .slot-machine-shell{width:calc(100% - 29px);padding-right:7px;padding-left:7px}
+ .rofl-casino{width:100%;padding-right:35px}
+ .slot-machine-shell{max-width:none;padding-right:7px;padding-left:7px}
  .slot-top-arch{width:87%}
  .slot-reel-frame{padding-right:12px;padding-left:12px}
- .slot-lever{right:-26px;transform:scale(.78);transform-origin:top right}
+ .slot-lever{top:211px;right:-29px;transform:scale(.78);transform-origin:top right}
  .slot-lower-word{font-size:7px}
+ .paytable-row{grid-template-columns:minmax(0,1fr) 17px minmax(0,1fr) 17px;gap:1px}
+ .pay-symbol{font-size:7px}
 }
 @media(prefers-reduced-motion:reduce){
  .slot-lever-arm,.reel-strip{transition:none!important}
@@ -279,7 +311,7 @@ JS = r"""<script>
         strip.style.transform='translateY(-'+(stopOffsets[index]*rowHeight)+'px)';
       },reducedMotion?0:index*135+30);
     });
-    const totalDuration=Math.max.apply(null,durations)+(reducedMotion?0:280);
+    const totalDuration=Math.max.apply(null,durations)+(reducedMotion?0:410);
     window.setTimeout(()=>{
       strips.forEach((strip,index)=>{
         const top=randomSymbol(),bottom=randomSymbol();
@@ -333,9 +365,13 @@ def main() -> None:
         raise RuntimeError("ROFL elements are missing or duplicated")
     if len(re.findall(r'class="reel-strip" data-rofl-reel>', html)) != 3 or html.count('id="roflSpinButton"') != 1:
         raise RuntimeError("The retro slot must contain one lever and exactly three reels")
-    for marker in ("slot-machine-shell", "slot-top-arch", "slot-paytable", "slot-lower-panel", "slot-lever-ball", "GOOD LUCK"):
+    for marker in ("slot-machine-shell", "slot-top-arch", "slot-paytable", "slot-lower-panel", "slot-lever-ball", "slot-base-panels", "LUCKY", "SLOT"):
         if marker not in html:
             raise RuntimeError(f"Retro slot detail missing: {marker}")
+    if html.count('class="paytable-row"') != 3:
+        raise RuntimeError("The reference paytable must contain exactly three rows")
+    if html.count('class="reel-symbol symbol-seven">7</span>') != 3:
+        raise RuntimeError("The three initial reel centers must show the red sevens")
     if ".rofl-spin-button" in html or ".rofl-casino-heading" in html:
         raise RuntimeError("Previous mini-card slot design is still present")
     if "Math.random()<0.10" not in html:
