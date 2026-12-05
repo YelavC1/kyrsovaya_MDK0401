@@ -125,6 +125,16 @@ def _replace_once(text: str, old: str, new: str, label: str) -> str:
     return text.replace(old, new, 1)
 
 
+def _replace_marked_block(text: str, start_marker: str, end_marker: str, replacement: str, label: str) -> str | None:
+    if start_marker not in text and end_marker not in text:
+        return None
+    if text.count(start_marker) != 1 or text.count(end_marker) != 1:
+        raise RuntimeError(f"Expected one marked {label} block")
+    start = text.index(start_marker)
+    end = text.index(end_marker, start) + len(end_marker)
+    return text[:start] + replacement + text[end:]
+
+
 def integrate_practice_work(html: str, source_path: Path) -> str:
     """Add/refresh Practice 1 from tehprocess.html, without importing its outer UI."""
     source = source_path.read_text(encoding="utf-8")
@@ -162,11 +172,13 @@ def integrate_practice_work(html: str, source_path: Path) -> str:
         + "} /* PRACTICE1_END */"
     )
 
-    entry_pattern = re.compile(
-        r"/\\* PRACTICE1_BEGIN \\*/[\\s\\S]*?/\\* PRACTICE1_END \\*/"
-    )
-    if entry_pattern.search(html):
-        html = entry_pattern.sub(lambda _: page_entry.lstrip("\n "), html, count=1)
+    entry_start = "/* PRACTICE1_BEGIN */"
+    entry_end = "/* PRACTICE1_END */"
+    if entry_start in html or entry_end in html:
+        updated = _replace_marked_block(html, entry_start, entry_end, page_entry.lstrip("\n "), "practice page entry")
+        if updated is None:
+            raise RuntimeError("Could not update the existing practice page entry")
+        html = updated
     else:
         html = _replace_once(
             html,
@@ -216,11 +228,13 @@ def integrate_practice_work(html: str, source_path: Path) -> str:
         + PRACTICE_CSS.strip()
         + "\n/* PRACTICE1_CSS_END */"
     )
-    css_pattern = re.compile(
-        r"/\\* PRACTICE1_CSS_BEGIN \\*/[\\s\\S]*?/\\* PRACTICE1_CSS_END \\*/"
-    )
-    if css_pattern.search(html):
-        html = css_pattern.sub(lambda _: css_block, html, count=1)
+    css_start = "/* PRACTICE1_CSS_BEGIN */"
+    css_end = "/* PRACTICE1_CSS_END */"
+    if css_start in html or css_end in html:
+        updated = _replace_marked_block(html, css_start, css_end, css_block, "practice CSS")
+        if updated is None:
+            raise RuntimeError("Could not update the existing practice CSS")
+        html = updated
     elif ".practice-document{" in html:
         raise RuntimeError("Practice CSS exists without its maintenance markers")
     else:
@@ -238,9 +252,13 @@ def integrate_practice_work(html: str, source_path: Path) -> str:
         raise RuntimeError("Duplicate practice zoom dialog")
 
     js_block = "// PRACTICE1_JS_BEGIN\n" + PRACTICE_JS.strip() + "\n// PRACTICE1_JS_END"
-    js_pattern = re.compile(r"// PRACTICE1_JS_BEGIN[\\s\\S]*?// PRACTICE1_JS_END")
-    if js_pattern.search(html):
-        html = js_pattern.sub(lambda _: js_block, html, count=1)
+    js_start = "// PRACTICE1_JS_BEGIN"
+    js_end = "// PRACTICE1_JS_END"
+    if js_start in html or js_end in html:
+        updated = _replace_marked_block(html, js_start, js_end, js_block, "practice JavaScript")
+        if updated is None:
+            raise RuntimeError("Could not update the existing practice JavaScript")
+        html = updated
     elif "function fitPracticeColumns()" in html:
         raise RuntimeError("Practice JavaScript exists without its maintenance markers")
     else:
