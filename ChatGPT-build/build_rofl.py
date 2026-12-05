@@ -115,7 +115,7 @@ CSS = r"""
 .reel-viewport:before,.reel-viewport:after{content:"";position:absolute;z-index:2;left:0;right:0;height:5px;background:linear-gradient(180deg,rgba(80,54,20,.35),transparent);pointer-events:none}
 .reel-viewport:before{top:0}.reel-viewport:after{bottom:0;transform:rotate(180deg)}
 .reel-strip{display:flex;flex-direction:column;align-items:center;will-change:transform;transform:translateY(0)}
-.reel-symbol{display:grid;place-items:center;flex:0 0 44px;width:100%;height:44px;color:#321d10;font:900 29px/1 Arial,sans-serif;filter:drop-shadow(0 1px 1px rgba(0,0,0,.24));user-select:none}
+.reel-symbol{display:grid;place-items:center;flex:0 0 var(--reel-row);width:100%;height:var(--reel-row);color:#321d10;font:900 29px/1 Arial,sans-serif;filter:drop-shadow(0 1px 1px rgba(0,0,0,.24));user-select:none}
 .reel-symbol.symbol-seven{color:#c82219;font:1000 38px/.95 Georgia,serif;-webkit-text-stroke:.65px #71150e;text-shadow:0 1px 0 #ffe4b9,1px 2px 1px #61200b}
 .slot-payline{position:absolute;z-index:4;left:12px;right:12px;top:50%;height:2px;transform:translateY(-1px);background:rgba(186,36,19,.18);box-shadow:0 0 0 1px rgba(255,232,180,.22);pointer-events:none}
 .slot-reel-side{position:absolute;z-index:3;top:50%;width:19px;height:26px;display:grid;place-items:center;transform:translateY(-50%);color:#e6c881;font:900 27px/1 Georgia,serif;text-shadow:0 2px 2px #1c1007}
@@ -145,7 +145,7 @@ CSS = r"""
 .rofl-stats strong{color:#fff0c8;font:900 12px/1 Arial,sans-serif;font-variant-numeric:tabular-nums}
 @media(max-width:600px){
  .rofl-casino{width:min(100%,390px);margin-top:22px;padding-right:0;padding-left:0}
- .slot-machine-shell{width:calc(100% - 34px);max-width:330px;padding:9px 9px 11px}
+ .slot-machine-shell{width:calc(100% - 34px);max-width:330px;margin-left:0;margin-right:auto;padding:9px 9px 11px}
  .slot-top-arch{height:91px}
  .slot-marquee strong{font-size:24px}
  .slot-paytable{margin-bottom:7px;padding:5px 5px}
@@ -153,8 +153,8 @@ CSS = r"""
  .pay-symbol{font-size:9px}
  .slot-reel-frame{padding:8px 14px 9px}
  .slot-reels{gap:5px}
- .reel-viewport{height:120px}
- .reel-symbol{flex-basis:40px;height:40px;font-size:27px}
+ .reel-viewport{--reel-row:40px;height:120px}
+ .reel-symbol{font-size:27px}
  .reel-symbol.symbol-seven{font-size:35px}
  .slot-lower-panel{height:63px;margin-top:8px}
  .slot-smiley{width:48px;height:48px;font-size:35px}
@@ -276,7 +276,8 @@ JS = r"""<script>
       void strip.offsetHeight;
       window.setTimeout(()=>{
         strip.style.transition='transform '+durations[index]+'ms cubic-bezier(.12,.73,.16,1)';
-        strip.style.transform='translateY(-'+(stopOffsets[index]*44)+'px)';
+        const rowHeight=parseFloat(window.getComputedStyle(strip.parentElement).getPropertyValue('--reel-row'))||44;
+        strip.style.transform='translateY(-'+(stopOffsets[index]*rowHeight)+'px)';
       },reducedMotion?0:index*135+30);
     });
     const totalDuration=Math.max.apply(null,durations)+(reducedMotion?0:280);
@@ -331,8 +332,13 @@ def main() -> None:
         raise RuntimeError(f"Image autonomy check failed: {embedded_images} embedded, {external_images} external")
     if html.count('id="roflCasino"') != 1 or html.count('id="homeSnow"') != 1:
         raise RuntimeError("ROFL elements are missing or duplicated")
-    if html.count("<span data-rofl-reel>") != 3:
-        raise RuntimeError("The slot must contain exactly three reels")
+    if html.count("data-rofl-reel") != 3 or html.count('id="roflSpinButton"') != 1:
+        raise RuntimeError("The retro slot must contain one lever and exactly three reels")
+    for marker in ("slot-machine-shell", "slot-top-arch", "slot-paytable", "slot-lower-panel", "slot-lever-ball", "GOOD LUCK"):
+        if marker not in html:
+            raise RuntimeError(f"Retro slot detail missing: {marker}")
+    if ".rofl-spin-button" in html or "FROST ARCADE" in html:
+        raise RuntimeError("Previous mini-card slot design is still present")
     if "Math.random()<0.10" not in html:
         raise RuntimeError("The 10% win branch is missing")
     if html.count('data-download=') != 3:
