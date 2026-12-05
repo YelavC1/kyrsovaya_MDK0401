@@ -56,3 +56,5 @@
 - `build_offline.py` проверяет синтаксис всех встроенных JavaScript-блоков через `node --check`, если Node.js доступен в среде сборки.
 
 - После обновления практики проверять, что в HTML нет PHOTO9_INSERT_HERE, а текст страницы 9 встречается ровно один раз; на листе s-theory остаются те же семь листов, 9 изображений и 5 таблиц.
+
+- Дополнительная версия mdk0401_autonomous_rofl.html — отдельная экспериментальная копия. Её собирает build_rofl.py и отдельный workflow .github/workflows/build-mdk-rofl.yml; основной mdk0401_autonomous.html не заменять ROFL-версией.
