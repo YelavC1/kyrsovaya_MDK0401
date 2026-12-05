@@ -31,7 +31,7 @@ CASINO = """    </div></section>
       <div class="rofl-casino-heading">
         <div>
           <h2>Снежный джекпот</h2>
-          <p>Поймай три одинаковых символа — и забери победу</p>
+          <p>Без ставок: поймай три одинаковых символа и забери победу</p>
         </div>
         <span class="rofl-casino-icon" aria-hidden="true">🎰</span>
       </div>
@@ -229,6 +229,7 @@ def main() -> None:
     if not SOURCE.exists():
         raise FileNotFoundError(SOURCE)
     html = SOURCE.read_text(encoding="utf-8")
+    html = replace_once(html, '<title>Курсовые материалы — МДК 04.01</title>', '<title>Курсовые материалы — МДК 04.01 · ROFL edition</title>', "ROFL page title")
 
     body_marker = '<body data-theme="light">'
     if html.count(body_marker) != 1:
