@@ -102,7 +102,7 @@ js = (
     " a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();\n"
     " setTimeout(()=>URL.revokeObjectURL(url),1500);\n"
     "}\n"
-    "document.querySelectorAll('[data-download]').forEach(button=>button.addEventListener('click',()=>downloadEmbeddedFile(button.dataset.download)));\n"
+    "document.addEventListener('click',event=>{const button=event.target.closest('[data-download]');if(button)downloadEmbeddedFile(button.dataset.download);});\n"
 )
 if "function downloadEmbeddedFile(key)" not in html:
     html = replace_once(html, "function closeDrawer(){", js + "function closeDrawer(){", "JavaScript insertion point")
