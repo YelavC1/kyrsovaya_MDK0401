@@ -46,11 +46,12 @@ def replace_once(source: str, old: str, new: str, label: str) -> str:
 html = HTML_PATH.read_text(encoding="utf-8")
 
 notification_css_old = '.topbar-actions{display:flex;align-items:center;gap:8px;position:relative}'
-notification_css_new = notification_css_old + '#notificationButton{position:relative}'
-if notification_css_old in html:
-    html = replace_once(html, notification_css_old, notification_css_new, "notification badge anchor")
-elif notification_css_new not in html:
-    raise RuntimeError("Could not locate notification badge positioning rule")
+notification_css_anchor = '#notificationButton{position:relative}'
+# Collapse old duplicate anchors before adding exactly one button-level positioning context.
+html = html.replace(notification_css_anchor, '')
+if notification_css_old not in html:
+    raise RuntimeError("Could not locate notification actions positioning rule")
+html = replace_once(html, notification_css_old, notification_css_old + notification_css_anchor, "notification badge anchor")
 
 badge_one = '<span class="notification-badge">1</span>'
 badge_two = '<span class="notification-badge">2</span>'
@@ -156,8 +157,8 @@ if '<span class="notification-badge">2</span>' not in html:
     raise RuntimeError("Notification badge does not show 2")
 if "#notificationButton{position:relative}" not in html:
     raise RuntimeError("Notification badge is not anchored to the bell button")
-if "05.12.2026 18:35" not in html or "PHOTO9_INSERT_HERE" not in html:
-    raise RuntimeError("Second notification or page-9 marker is missing")
+if "05.12.2026 18:35" not in html or "Разработка технологического процесса завершается подготовкой ряда текстовых" not in html or "PHOTO9_INSERT_HERE" in html:
+    raise RuntimeError("Second notification or restored page-9 text is missing")
 
 
 # Validate all inline JavaScript with Node.js when it is available (GitHub Actions runner).

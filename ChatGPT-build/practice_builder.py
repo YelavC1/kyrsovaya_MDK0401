@@ -149,6 +149,28 @@ PRACTICE_GUIDANCE = r"""
 """
 
 
+PAGE9_HTML = r"""
+<p>Поэтому такие поверхности, называемые черновыми базами, можно использовать в качестве баз только один раз – на первой операции, когда на заготовке еще нет обработанных поверхностей. Из тех же соображений на первой операции нужно стремиться обработать поверхности, которые будут служить базами на последующих операциях.</p>
+<p>Разработка технологического процесса завершается подготовкой ряда текстовых и графических технологических документов. К основным текстовым документам относят маршрутную, операционную карту и карту контроля. Важнейшим графическим технологическим документом является карта операционного эскиза.</p>
+<p>Разрабатывая технологический процесс изготовления детали, необходимо в целом придерживаться следующей последовательности:</p>
+<ul>
+<li>изучить чертеж детали и размер партии изготовления деталей;</li>
+<li>определить тип производства;</li>
+<li>выбрать вид заготовки и метод ее получения;</li>
+<li>произвести разметку чертежа детали, пронумеровав все поверхности, подвергаемые механической обработке;</li>
+<li>выбрать в соответствии с рекомендациями таблицы 1 для каждой из пронумерованных поверхностей требуемое количество технологических переходов (черновой, получистовой, чистовой переходы) и для каждого перехода – технологический метод обработки;</li>
+<li>составить из выбранных таким образом переходов их общую последовательность, то есть технологический маршрут изготовления детали, предусматривающий последовательную черновую, затем получистовую, а при необходимости – чистовую и отделочную обработку поверхностей заготовки;</li>
+<li>выделить в рамках технологического маршрута технологические операции, включающие группы технологических переходов, реализация которых возможна на одном виде оборудования непрерывно;</li>
+<li>для каждой технологической операции назначить технологическое оборудование, определяя название операции;</li>
+<li>разработать последовательно структуру каждой из технологических операций с выделением ее позиций, установов, технологических и вспомогательных переходов, рабочих и вспомогательных ходов;</li>
+<li>выбрать поверхности, по которым заготовка будет базироваться и закрепляться в приспособлении для каждой из операций и при каждом установе;</li>
+<li>назначить перечни приспособлений для закрепления заготовки, режущего и вспомогательного инструментов;</li>
+<li>выбрать контрольно-измерительный инструмент;</li>
+<li>назначить режимы резания по каждой технологической операции и технологическому переходу;</li>
+<li>разработать технологическую документацию.</li>
+</ul>
+"""
+
 def _replace_once(text: str, old: str, new: str, label: str) -> str:
     count = text.count(old)
     if count != 1:
@@ -195,7 +217,7 @@ def integrate_practice_work(html: str, source_path: Path) -> str:
     if toc_end_count != 2:
         raise RuntimeError(f"Expected two bibliography/appendix TOC entries; removed {toc_end_count}")
 
-    # Page 9 is not present in the source materials yet. Keep a non-rendering marker for its later text.
+    # Restore the missing page 9 text from the user's photograph; join its opening phrase to the preceding paragraph.
     source_markup, photo9_count = re.subn(
         r'<div class="missing">Страница 9[^<]*</div>',
         "<!-- PHOTO9_INSERT_HERE -->",
@@ -204,6 +226,10 @@ def integrate_practice_work(html: str, source_path: Path) -> str:
     )
     if photo9_count != 1:
         raise RuntimeError(f"Expected one missing-page-9 notice; replaced {photo9_count}")
+
+    page9_join = "не обеспечивают необходимую точность базирования</p>\n    <!-- PHOTO9_INSERT_HERE -->"
+    page9_replacement = "не обеспечивают необходимую точность базирования на заключительных операциях.</p>\n    " + PAGE9_HTML.strip()
+    source_markup = _replace_once(source_markup, page9_join, page9_replacement, "page 9 text insertion")
 
     if re.search(r'<div\b[^>]*class="[^"]*\bmissing\b[^"]*"[^>]*>', source_markup, flags=re.IGNORECASE):
         raise RuntimeError("A yellow missing-page warning remains in the practical-work content")
@@ -220,8 +246,10 @@ def integrate_practice_work(html: str, source_path: Path) -> str:
             f"Unexpected practical-work structure: sheets={sheet_ids}, "
             f"{len(image_tags)} content images, {table_count} tables"
         )
-    if source_markup.count("<!-- PHOTO9_INSERT_HERE -->") != 1:
-        raise RuntimeError("The page-9 insertion marker is missing or duplicated")
+    if "PHOTO9_INSERT_HERE" in source_markup:
+        raise RuntimeError("The page-9 placeholder marker must not appear in rendered content")
+    if "Разработка технологического процесса завершается подготовкой ряда текстовых" not in source_markup:
+        raise RuntimeError("The page-9 text was not inserted")
     if any(not re.search(r'\bsrc="data:image/', tag) for tag in image_tags):
         raise RuntimeError("A practical-work image is not embedded as Base64")
     if re.search(r'<img\b[^>]*\bsrc=["\']https?:', source_markup, flags=re.IGNORECASE):
