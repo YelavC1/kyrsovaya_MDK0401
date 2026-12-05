@@ -1,0 +1,42 @@
+name: Build autonomous MDK 04.01 HTML
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/build-mdk-offline.yml"
+      - "ChatGPT-build/build_offline.py"
+      - "Сайт.html"
+      - "image_2026-11-21_20-41-21.png"
+      - "Форматирование.docx"
+      - "МЕТОДИЧКА.pdf"
+      - "Задание_КР.docx"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Build standalone HTML and verify document bytes
+        run: python3 ChatGPT-build/build_offline.py
+
+      - name: Commit generated HTML and checksum manifest
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ChatGPT-build/mdk0401_autonomous.html ChatGPT-build/CHECKSUMS.txt
+          if git diff --cached --quiet; then
+            echo "No generated changes."
+            exit 0
+          fi
+          git commit -m "Build autonomous HTML with embedded documents"
+          git push origin HEAD:main
