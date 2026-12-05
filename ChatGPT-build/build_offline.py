@@ -5,6 +5,10 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import re
+import shutil
+import subprocess
+import tempfile
 from pathlib import Path
 from practice_builder import integrate_practice_work
 
@@ -154,6 +158,31 @@ if "#notificationButton{position:relative}" not in html:
     raise RuntimeError("Notification badge is not anchored to the bell button")
 if "05.12.2026 18:35" not in html or "PHOTO9_INSERT_HERE" not in html:
     raise RuntimeError("Second notification or page-9 marker is missing")
+
+
+# Validate all inline JavaScript with Node.js when it is available (GitHub Actions runner).
+script_blocks = re.findall(r"<script\b[^>]*>([\s\S]*?)</script\s*>", html, flags=re.IGNORECASE)
+if not script_blocks:
+    raise RuntimeError("No inline JavaScript blocks were found")
+node_binary = shutil.which("node")
+if node_binary:
+    with tempfile.TemporaryDirectory(prefix="mdk-js-check-") as temp_dir:
+        for index, script in enumerate(script_blocks, start=1):
+            script_path = Path(temp_dir) / f"inline-{index}.js"
+            script_path.write_text(script, encoding="utf-8")
+            checked = subprocess.run(
+                [node_binary, "--check", str(script_path)],
+                capture_output=True,
+                text=True,
+            )
+            if checked.returncode:
+                raise RuntimeError(
+                    f"JavaScript syntax validation failed in inline script {index}:\n"
+                    f"{checked.stderr or checked.stdout}"
+                )
+    print(f"JavaScript syntax: OK ({len(script_blocks)} inline block(s))")
+else:
+    print("JavaScript syntax: SKIPPED (Node.js is not installed)")
 
 embedded_images = html.count("data:image/")
 external_images = html.count('<img src="http')
