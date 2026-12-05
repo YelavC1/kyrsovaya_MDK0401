@@ -118,7 +118,6 @@ button{font:inherit;color:inherit}
 .page{position:relative;z-index:1}
 #homeView.active{display:flex;flex-direction:column;min-height:calc(100vh - 170px);min-height:calc(100svh - 170px)}
 #homeView.active>.group:last-of-type{margin-bottom:20px}
-
 .rofl-casino{position:relative;isolation:isolate;width:min(100%,420px);margin:26px auto 0;padding:0 4px 12px;color:#f9efda;font-family:Arial,Helvetica,sans-serif}
 .slot-kicker{display:flex;justify-content:center;align-items:center;gap:8px;margin:0 auto 12px;color:#d8bb80;font:800 9px/1.2 Arial,sans-serif;letter-spacing:.2em;text-shadow:0 1px 3px rgba(0,0,0,.7)}
 .slot-kicker>span:not(.slot-kicker-light){color:#8c6a37}
@@ -381,7 +380,7 @@ document.querySelector('[data-home]').addEventListener('click',showHome);
 document.querySelectorAll('[data-scroll]').forEach(b=>b.addEventListener('click',()=>{showHome();document.getElementById(b.dataset.scroll).scrollIntoView({behavior:'smooth'})}));
 </script>
 <script>
-/* FROST SLOT — isolated home-only snowfall layer and mechanical reel game */
+/* FROST ARCADE — isolated home-only visual layer and slot game */
 (function(){
   'use strict';
   const home=document.getElementById('homeView');
