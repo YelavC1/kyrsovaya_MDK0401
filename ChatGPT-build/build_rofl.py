@@ -130,7 +130,7 @@ def main() -> None:
     if embedded_images != 20 or external_images:
         raise RuntimeError(f"Image autonomy check failed: {embedded_images} embedded, {external_images} external")
 
-    if html.count('id="homeSnow"') != 1 or html.count("drawSnowflake(f)") != 1:
+    if html.count('id="homeSnow"') != 1 or html.count("function drawSnowflake(f){") != 1:
         raise RuntimeError("The snowfall canvas or drawing routine is missing or duplicated")
 
     forbidden = (
