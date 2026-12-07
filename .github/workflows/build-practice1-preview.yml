@@ -7,7 +7,6 @@ on:
     paths:
       - "ChatGPT-build/build_offline.py"
       - "INBOX/mdk0401_autonomous_main_source.xz"
-      - ".github/workflows/build-practice1-preview.yml"
 
 permissions:
   contents: write
@@ -48,11 +47,3 @@ jobs:
             git commit -m "Build complete Practice 1 review preview"
             git push origin HEAD:review/practice1-notebook-instructions-20261207
           fi
-
-      - name: Upload the complete standalone HTML for this chat
-        uses: actions/upload-artifact@v4
-        with:
-          name: mdk0401-autonomous-review-html
-          path: ChatGPT-build/mdk0401_autonomous.html
-          if-no-files-found: error
-          retention-days: 7
