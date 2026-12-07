@@ -1,0 +1,36 @@
+name: Audit staged practical-work PDF
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/review-inbox-pdf.yml"
+      - "ChatGPT-build/review_inbox_pdf.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install PDF inspection tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pymupdf pillow
+
+      - name: Extract page text, images and render every page
+        run: python ChatGPT-build/review_inbox_pdf.py
+
+      - name: Upload read-only audit results
+        uses: actions/upload-artifact@v4
+        with:
+          name: mdk-inbox-pdf-audit
+          path: /tmp/mdk-pdf-audit/
+          if-no-files-found: error
+          retention-days: 7
