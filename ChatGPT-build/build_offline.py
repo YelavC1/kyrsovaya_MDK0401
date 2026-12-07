@@ -14,34 +14,43 @@ from practice_builder import integrate_practice_work
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "ChatGPT-build"
+SOURCE = ROOT / "source"
+COURSEWORK = SOURCE / "coursework"
+DOCUMENTS = SOURCE / "documents"
 HTML_PATH = BUILD / "mdk0401_autonomous.html"
 
 SOURCES = {
     "formatting": {
+        "path": DOCUMENTS / "Форматирование.docx",
         "filename": "Форматирование.docx",
         "download_name": "Форматирование.docx",
         "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     },
     "methodology": {
+        "path": DOCUMENTS / "МЕТОДИЧКА.pdf",
         "filename": "МЕТОДИЧКА.pdf",
         "download_name": "МЕТОДИЧКА.pdf",
         "mime": "application/pdf",
     },
     "assignment": {
+        "path": DOCUMENTS / "Задание_КР.docx",
         "filename": "Задание_КР.docx",
         "download_name": "Задание_КР.docx",
         "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     },
 }
 
+
 def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
 
 def replace_once(source: str, old: str, new: str, label: str) -> str:
     count = source.count(old)
     if count != 1:
         raise RuntimeError(f"Expected exactly one {label}; found {count}")
     return source.replace(old, new, 1)
+
 
 html = HTML_PATH.read_text(encoding="utf-8")
 
@@ -109,7 +118,7 @@ manifest_lines = [
     "",
 ]
 for key, spec in SOURCES.items():
-    source_path = ROOT / spec["filename"]
+    source_path = spec["path"]
     original = source_path.read_bytes()
     encoded = base64.b64encode(original).decode("ascii")
     original_hash = sha256(original)
@@ -149,7 +158,7 @@ else:
     elif new_handler not in html:
         raise RuntimeError("Could not locate a supported download click handler")
 
-html = integrate_practice_work(html, ROOT / "tehprocess.html")
+html = integrate_practice_work(html, COURSEWORK / "tehprocess.html")
 
 if html.count('class="notification-item"') != 2:
     raise RuntimeError("Expected exactly two notification items")
@@ -186,7 +195,9 @@ else:
     print("JavaScript syntax: SKIPPED (Node.js is not installed)")
 
 embedded_images = html.count("data:image/")
-external_images = html.count('<img src="http')
+external_images = len(re.findall(
+    r'<img\b[^>]*\bsrc=["\']https?:', html, flags=re.IGNORECASE
+))
 if embedded_images != 20 or external_images:
     raise RuntimeError(f"Image verification failed: {embedded_images} embedded, {external_images} external")
 

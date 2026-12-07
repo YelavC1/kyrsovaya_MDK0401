@@ -8,12 +8,10 @@ on:
       - ".github/workflows/build-mdk-offline.yml"
       - "ChatGPT-build/build_offline.py"
       - "ChatGPT-build/practice_builder.py"
-      - "tehprocess.html"
-      - "Сайт.html"
-      - "image_2026-11-21_20-41-21.png"
-      - "Форматирование.docx"
-      - "МЕТОДИЧКА.pdf"
-      - "Задание_КР.docx"
+      - "source/coursework/tehprocess.html"
+      - "source/documents/Форматирование.docx"
+      - "source/documents/МЕТОДИЧКА.pdf"
+      - "source/documents/Задание_КР.docx"
   workflow_dispatch:
 
 permissions:
