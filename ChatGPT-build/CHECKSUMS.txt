@@ -1,6 +1,4 @@
-MDK 04.01 — checksums for embedded downloadable originals
-Hashes are SHA-256 of original bytes and of the bytes reconstructed from embedded Base64.
-
-Форматирование.docx	101709 bytes	SHA-256 8d34510296d6533ebc3d8a22933a32d5274571eae94933c9665320540ebf1ec9	MATCH
-МЕТОДИЧКА.pdf	1811442 bytes	SHA-256 f0c667ae2765917061f9e4adf3a0bb19647d344052e562b9fcc1b942cc934f9c	MATCH
-Задание_КР.docx	28965 bytes	SHA-256 3e603d8b71bc7cb568b6bfa067243ae3060cd61ea0f8a739d81da6339617df38	MATCH
+MDK 04.01 — one canonical snowy standalone HTML
+Baseline HTML	5270837 bytes	SHA-256 0b8ea5695810fa3de5b6822a5ba23686c8f8fcc70c851cc01678f4d5683d4dab
+Source PDF	3284996 bytes	SHA-256 98eb3e7719dcd5cc4af50fb31146e3eebdafeb7b933105f3c3f66116e4767ad1
+Canonical HTML	11552036 bytes	SHA-256 91324992c107cf02871738f06aae8171c6e3539ba1ed2213659e6217b65edf42
