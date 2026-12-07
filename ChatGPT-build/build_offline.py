@@ -14,19 +14,93 @@ OUT=ROOT/"ChatGPT-build/mdk0401_autonomous.html"
 ASSETS=ROOT/"source/images/practice1"
 MAIN_SOURCE_XZ=ROOT/"INBOX/mdk0401_autonomous_main_source.xz"
 
+
+PRACTICE1_GUIDANCE = r"""
+<section class="practice-guidance" aria-label="Пояснения к выполнению практической работы">
+  <p class="practice-guidance-lead">Данную практическую работу нужно выполнять в отдельно заведённых тетрадях для практических работ по МДК 04.01 со Старченко.</p>
+  <p>В тетрадь первоначально нужно записать:</p>
+  <ul>
+    <li>Тема (практическая работа №1)</li>
+    <li><a href="#s-purpose">Цель и задачи работы</a></li>
+    <li><a href="#s-theory-definitions">Теоретические сведения</a> (Не полностью, только важными определениями. их нужно знать наизусть, будут спрашивать досканально.)</li>
+    <li><a href="#s-method">Методика проектирования тех. процесса</a> (так же тезисно, определениями)</li>
+    <li><a href="#s-t3">Эскиз детали исключительно по своему варианту.</a> ( Вариант 7-9 - одна деталь. вариант 10-12 - вторая деталь. Нужно рисовать эскиз именно для своего варианта.)</li>
+  </ul>
+  <table class="groups-table">
+    <thead>
+      <tr><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Реуцкий</td><td>Манченко</td><td>Долгополов</td><td>Петров</td><td>Базик</td><td>Торопенко</td></tr>
+      <tr><td>Танасов</td><td>Масловский</td><td>Суслов</td><td>Матвеев</td><td>Колесников</td><td>Ткаченко</td></tr>
+      <tr><td>Корнеев</td><td>Кожемяко</td><td>Романов</td><td>Красий</td><td>Маханько</td><td>Сердюков</td></tr>
+      <tr><td>Котовский</td><td>Котовский</td><td>Беляев</td><td>Ерин</td><td>Соляник</td><td>Зырянов</td></tr>
+      <tr><td>Власенко</td><td>Власенко</td><td>Юрченко</td><td>Старостяк</td><td></td><td>Козловский</td></tr>
+    </tbody>
+  </table>
+  <p class="practice-guidance-end">Вся информация здесь будет постепенно обновляться мною. Ожидайте крайних пар МДК.</p>
+</section>
+"""
+
+
+def apply_practice1_guidance(html: str) -> str:
+    """Replace only the guidance text below the practice sheets and add its anchor targets."""
+    marker_start = html.find("/* PRACTICE1_BEGIN */")
+    marker_end = html.find("/* PRACTICE1_END */", marker_start + 1)
+    if marker_start < 0 or marker_end < 0:
+        raise RuntimeError("Canonical Practice 1 markers are missing")
+
+    value_start = html.find('html:"', marker_start) + len('html:"')
+    value_end = html.find('"} /* PRACTICE1_END */', value_start)
+    if value_start < len('html:"') or value_end < 0:
+        raise RuntimeError("Canonical Practice 1 HTML value is missing")
+
+    practice = json.loads('"' + html[value_start:value_end] + '"')
+    guidance_start = practice.find('<section class="practice-guidance"')
+    guidance_end = practice.find("</section>", guidance_start) + len("</section>")
+    if guidance_start < 0 or guidance_end < len("</section>"):
+        raise RuntimeError("Practice guidance section is missing")
+
+    lead = '<p class="practice-guidance-lead">Данную практическую работу нужно выполнять в отдельно заведённых тетрадях для практических работ по МДК 04.01 со Старченко.</p>'
+    if practice.count(lead) != 1:
+        raise RuntimeError("Expected practice guidance lead is missing or duplicated")
+    practice = practice[:guidance_start] + PRACTICE1_GUIDANCE.strip() + practice[guidance_end:]
+
+    purpose = '<h2 class="sec">ЦЕЛЬ И ЗАДАЧИ РАБОТЫ</h2>'
+    theory = '<h2 class="sec">ТЕОРЕТИЧЕСКИЕ СВЕДЕНИЯ</h2>'
+    if 'id="s-purpose"' not in practice:
+        if practice.count(purpose) != 1:
+            raise RuntimeError("Purpose heading is missing or duplicated")
+        practice = practice.replace(purpose, '<h2 class="sec" id="s-purpose">ЦЕЛЬ И ЗАДАЧИ РАБОТЫ</h2>', 1)
+    if 'id="s-theory-definitions"' not in practice:
+        if practice.count(theory) != 1:
+            raise RuntimeError("Theory heading is missing or duplicated")
+        practice = practice.replace(theory, '<h2 class="sec" id="s-theory-definitions">ТЕОРЕТИЧЕСКИЕ СВЕДЕНИЯ</h2>', 1)
+
+    for target in ("s-purpose", "s-theory-definitions", "s-method", "s-t3"):
+        if f'id="{target}"' not in practice or f'href="#{target}"' not in practice:
+            raise RuntimeError(f"Practice anchor {target} is missing")
+
+    if practice.count('<table class="groups-table">') != 1:
+        raise RuntimeError("Practice variant groups table is missing")
+    if practice.count('<section class="sheet') != 9:
+        raise RuntimeError("Practice sheets were unexpectedly changed")
+    if practice.count("<img ") != 11:
+        raise RuntimeError("Practice drawings were unexpectedly changed")
+
+    updated_value = json.dumps(practice, ensure_ascii=False, separators=(",", ":"))
+    return html[:value_start - 1] + updated_value + html[value_end + 1:]
+
 # The user-approved main HTML snapshot takes precedence over legacy PDF/HTML inputs.
 if MAIN_SOURCE_XZ.is_file():
     raw=lzma.decompress(MAIN_SOURCE_XZ.read_bytes(),format=lzma.FORMAT_XZ)
     html=raw.decode("utf-8")
+    html=apply_practice1_guidance(html)
+    raw=html.encode("utf-8")
     soup=BeautifulSoup(html,"html.parser")
     faq=soup.select("#homeView .faq details.faq-item")
     if len(faq)!=3 or soup.select_one("#homeView table.titleblock") is not None or soup.select_one("#homeSnow") is None:
         raise SystemExit("Canonical source validation failed: FAQ/titleblock/snow check")
-    start=html.find("/* PRACTICE1_BEGIN */")
-    end=html.find("/* PRACTICE1_END */",start+1)
-    practice=html[start:end] if start>=0 and end>start else ""
-    if practice.count("data:image/")!=11 or practice.count("<table")!=5:
-        raise SystemExit("Canonical source validation failed: practice images/tables")
     if 'src="http' in html or "src='http" in html:
         raise SystemExit("Canonical source validation failed: external resource reference")
     OUT.parent.mkdir(parents=True,exist_ok=True)
