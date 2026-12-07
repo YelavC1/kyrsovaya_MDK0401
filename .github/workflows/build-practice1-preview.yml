@@ -1,0 +1,49 @@
+name: Build Practice 1 review preview
+
+on:
+  push:
+    branches:
+      - "review/practice1-notebook-instructions-20261207"
+    paths:
+      - "ChatGPT-build/build_offline.py"
+      - "INBOX/mdk0401_autonomous_main_source.xz"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the review branch
+        uses: actions/checkout@v4
+        with:
+          ref: review/practice1-notebook-instructions-20261207
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-dejavu-core
+          python -m pip install --upgrade pip
+          python -m pip install PyMuPDF opencv-python-headless numpy Pillow beautifulsoup4
+
+      - name: Build the complete standalone HTML
+        run: python3 ChatGPT-build/build_offline.py
+
+      - name: Commit the complete review build
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ChatGPT-build/mdk0401_autonomous.html ChatGPT-build/CHECKSUMS.txt
+          if git diff --cached --quiet; then
+            echo "Review build is already current."
+          else
+            git commit -m "Build complete Practice 1 review preview"
+            git push origin HEAD:review/practice1-notebook-instructions-20261207
+          fi
