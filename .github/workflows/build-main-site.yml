@@ -1,0 +1,64 @@
+name: Build the single canonical MDK 04.01 site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-main-site.yml"
+      - "ChatGPT-build/build_offline.py"
+      - "INBOX/mdk0401_autonomous_rofl.html"
+      - "INBOX/1687226811_улучшенный.pdf"
+      - "source/documents/Форматирование.docx"
+      - "source/documents/МЕТОДИЧКА.pdf"
+      - "source/documents/Задание_КР.docx"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-dejavu-core
+          python -m pip install --upgrade pip
+          python -m pip install PyMuPDF opencv-python-headless numpy Pillow beautifulsoup4
+
+      - name: Build and verify the one canonical HTML
+        run: python3 ChatGPT-build/build_offline.py
+
+      - name: Commit canonical HTML and derived images
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ChatGPT-build/mdk0401_autonomous.html ChatGPT-build/CHECKSUMS.txt source/images/practice1/
+          if git diff --cached --quiet; then
+            echo "Canonical site is already up to date."
+          else
+            git commit -m "Build canonical snowy site with FAQ and updated practical work"
+            git push origin HEAD:main
+          fi
+
+      - name: Remove all branches except main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          while IFS= read -r branch; do
+            [ "$branch" = "main" ] && continue
+            echo "Deleting branch: $branch"
+            git push origin --delete "$branch"
+          done < <(gh api --paginate "repos/${GITHUB_REPOSITORY}/branches?per_page=100" --jq '.[].name')
