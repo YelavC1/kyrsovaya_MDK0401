@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Build the single canonical MDK 04.01 HTML from the approved INBOX sources."""
+
+# Review branch only: trigger the isolated preview build; no effect on main.
 from __future__ import annotations
 import base64, hashlib, json, re, shutil, subprocess, tempfile, lzma
 from pathlib import Path
