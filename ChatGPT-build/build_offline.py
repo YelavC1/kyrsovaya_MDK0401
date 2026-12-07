@@ -155,9 +155,13 @@ def main()->None:
 
     pdf=fitz.open(PDF)
     appendix={}
-    for n,key in [(17,"appendix_17"),(18,"appendix_18")]:
-      ims=pdf[n-1].get_images(full=True)
-      if not ims: raise RuntimeError(f"Appendix source image missing on PDF page {n}")
+    # The current 16-page PDF uses printed page numbers 17–18 on physical PDF pages 15–16.
+    # Physical page 14 is the bibliography and is intentionally excluded.
+    if pdf.page_count != 16: raise RuntimeError(f"Expected the approved 16-page source PDF; got {pdf.page_count} pages")
+    for pdf_page_number,key in [(15,"appendix_17"),(16,"appendix_18")]:
+      page=pdf[pdf_page_number-1]
+      ims=page.get_images(full=True)
+      if not ims: raise RuntimeError(f"Appendix source image missing on physical PDF page {pdf_page_number}")
       raw=pdf.extract_image(ims[0][0])["image"]
       im=Image.open(__import__("io").BytesIO(raw)).convert("RGB")
       if im.width<im.height: raise RuntimeError(f"Appendix table {n} is not landscape: {im.size}")
