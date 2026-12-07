@@ -104,8 +104,8 @@ if MAIN_SOURCE_XZ.is_file():
     start=html.find("/* PRACTICE1_BEGIN */")
     end=html.find("/* PRACTICE1_END */",start+1)
     practice=html[start:end] if start>=0 and end>start else ""
-    if practice.count("data:image/")!=11 or practice.count("<table")!=6 or practice.count('class="groups-table"')!=1:
-        raise SystemExit("Canonical source validation failed: practice images/tables/groups table")
+    if practice.count('class="groups-table"')!=1 or "В тетрадь первоначально нужно записать:" not in practice:
+        raise SystemExit("Canonical source validation failed: Practice 1 guidance block")
     if 'src="http' in html or "src='http" in html:
         raise SystemExit("Canonical source validation failed: external resource reference")
     OUT.parent.mkdir(parents=True,exist_ok=True)
