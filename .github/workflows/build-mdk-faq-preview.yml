@@ -1,0 +1,42 @@
+name: Build FAQ homepage preview
+
+on:
+  push:
+    branches:
+      - feature/home-faq-2026-12-07
+    paths:
+      - ".github/workflows/build-mdk-faq-preview.yml"
+      - "ChatGPT-build/build_faq_preview.py"
+      - "INBOX/mdk0401_autonomous_rofl.html"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out FAQ preview branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/home-faq-2026-12-07
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build homepage with FAQ
+        run: python3 ChatGPT-build/build_faq_preview.py
+
+      - name: Commit only the generated preview homepage
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ChatGPT-build/mdk0401_autonomous.html
+          if git diff --cached --quiet; then
+            echo "FAQ preview is already up to date."
+            exit 0
+          fi
+          git commit -m "Build FAQ homepage preview"
+          git push origin HEAD:feature/home-faq-2026-12-07

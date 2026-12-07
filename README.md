@@ -43,3 +43,8 @@ python3 ChatGPT-build/build_rofl.py
 - GitHub Actions проверяет сборку и структуру файлов. Это не заменяет фактическую проверку открытия сайта и скачивания на телефоне.
 
 Подробные правила работы: [ChatGPT-build/AGENTS.md](ChatGPT-build/AGENTS.md). Состояние и устройство проекта: [ChatGPT-build/PROJECT_CONTEXT.md](ChatGPT-build/PROJECT_CONTEXT.md). История решений: [ChatGPT-build/CHAT_HISTORY.md](ChatGPT-build/CHAT_HISTORY.md).
+
+
+## Ветка предварительного просмотра FAQ
+
+Рабочая версия главной страницы с раскрывающимся FAQ подготовлена в ветке `feature/home-faq-2026-12-07`. Изменения не входят в `main` и не считаются опубликованными. Веточная версия использует утверждённую визуальную основу `INBOX/mdk0401_autonomous_rofl.html`; таблица «Дисциплина / Выпуск» заменена тремя пунктами FAQ.
