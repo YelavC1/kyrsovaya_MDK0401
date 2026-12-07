@@ -6,6 +6,8 @@ on:
     paths:
       - ".github/workflows/build-main-site.yml"
       - "ChatGPT-build/build_offline.py"
+      - "INBOX/mdk0401_main_upload/**"
+      - "INBOX/mdk0401_autonomous_main_source.xz"
       - "INBOX/mdk0401_autonomous_rofl.html"
       - "INBOX/1687226811_улучшенный.pdf"
       - "source/documents/Форматирование.docx"
@@ -38,6 +40,28 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install PyMuPDF opencv-python-headless numpy Pillow beautifulsoup4
 
+      - name: Assemble uploaded canonical main source
+        run: |
+          parts_dir="INBOX/mdk0401_main_upload"
+          if [ -d "$parts_dir" ]; then
+            shopt -s nullglob
+            chunks=("$parts_dir"/part_*.b64)
+            if [ "${#chunks[@]}" -ne 37 ]; then
+              echo "Expected 37 source chunks, found ${#chunks[@]}" >&2
+              exit 1
+            fi
+            cat "${chunks[@]}" | base64 --decode > INBOX/mdk0401_autonomous_main_source.xz
+            python3 - <<'PY'
+          import lzma
+          from pathlib import Path
+          raw = lzma.decompress(Path("INBOX/mdk0401_autonomous_main_source.xz").read_bytes())
+          if not raw.startswith(b"<!doctype html>") or b"FAQ" not in raw or b"homeSnow" not in raw:
+              raise SystemExit("Uploaded canonical HTML archive failed validation")
+          print(f"Restored compressed canonical source: {len(raw):,} bytes")
+          PY
+            rm -rf "$parts_dir"
+          fi
+
       - name: Build and verify the one canonical HTML
         run: python3 ChatGPT-build/build_offline.py
 
@@ -45,7 +69,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ChatGPT-build/mdk0401_autonomous.html ChatGPT-build/CHECKSUMS.txt source/images/practice1/
+          git add -A
           if git diff --cached --quiet; then
             echo "Canonical site is already up to date."
           else

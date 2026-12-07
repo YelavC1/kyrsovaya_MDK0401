@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the single canonical MDK 04.01 HTML from the approved INBOX sources."""
 from __future__ import annotations
-import base64, hashlib, json, re, shutil, subprocess, tempfile
+import base64, hashlib, json, re, shutil, subprocess, tempfile, lzma
 from pathlib import Path
 import cv2, fitz, numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -12,6 +12,33 @@ BASE=ROOT/"INBOX/mdk0401_autonomous_rofl.html"
 PDF=ROOT/"INBOX/1687226811_улучшенный.pdf"
 OUT=ROOT/"ChatGPT-build/mdk0401_autonomous.html"
 ASSETS=ROOT/"source/images/practice1"
+MAIN_SOURCE_XZ=ROOT/"INBOX/mdk0401_autonomous_main_source.xz"
+
+# The user-approved main HTML snapshot takes precedence over legacy PDF/HTML inputs.
+if MAIN_SOURCE_XZ.is_file():
+    raw=lzma.decompress(MAIN_SOURCE_XZ.read_bytes(),format=lzma.FORMAT_XZ)
+    html=raw.decode("utf-8")
+    soup=BeautifulSoup(html,"html.parser")
+    faq=soup.select("#homeView .faq details.faq-item")
+    if len(faq)!=3 or soup.select_one("#homeView table.titleblock") is not None or soup.select_one("#homeSnow") is None:
+        raise SystemExit("Canonical source validation failed: FAQ/titleblock/snow check")
+    start=html.find("/* PRACTICE1_BEGIN */")
+    end=html.find("/* PRACTICE1_END */",start+1)
+    practice=html[start:end] if start>=0 and end>start else ""
+    if practice.count("data:image/")!=11 or practice.count("<table")!=5:
+        raise SystemExit("Canonical source validation failed: practice images/tables")
+    if 'src="http' in html or "src='http" in html:
+        raise SystemExit("Canonical source validation failed: external resource reference")
+    OUT.parent.mkdir(parents=True,exist_ok=True)
+    OUT.write_bytes(raw)
+    checks=ROOT/"ChatGPT-build/CHECKSUMS.txt"
+    if checks.exists():
+        rows=checks.read_text(encoding="utf-8").splitlines()
+        digest=hashlib.sha256(raw).hexdigest()
+        rows=[f"Canonical HTML\t{len(raw)} bytes\tSHA-256 {digest}" if row.startswith("Canonical HTML\t") else row for row in rows]
+        checks.write_text("\n".join(rows)+"\n",encoding="utf-8")
+    print(f"Restored approved user-supplied canonical HTML ({len(raw):,} bytes)")
+    raise SystemExit(0)
 
 FAQ_HTML="""<section class="group faq" id="faq" aria-labelledby="faqHeading">
 <h2 id="faqHeading">FAQ</h2>
